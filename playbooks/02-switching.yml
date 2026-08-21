@@ -1,0 +1,43 @@
+---
+- name: Configure VLANs, access ports, trunks and SVIs
+  hosts: access:distribution
+  gather_facts: false
+
+  tasks:
+    - name: Create VLANs carried by this device
+      arista.eos.eos_config:
+        parents: "vlan {{ item.id }}"
+        lines:
+          - "name {{ item.name }}"
+      loop: "{{ vlans | selectattr('id', 'in', local_vlans) | list }}"
+      loop_control:
+        label: "vlan {{ item.id }} {{ item.name }}"
+
+    - name: Configure access ports
+      arista.eos.eos_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - switchport mode access
+          - "switchport access vlan {{ item.vlan }}"
+      loop: "{{ access_ports | default([]) }}"
+      loop_control:
+        label: "{{ item.name }} vlan {{ item.vlan }}"
+
+    - name: Configure trunk ports
+      arista.eos.eos_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - switchport mode trunk
+          - "switchport trunk allowed vlan {{ item.allowed_vlans }}"
+      loop: "{{ trunk_ports | default([]) }}"
+      loop_control:
+        label: "{{ item.name }} allows {{ item.allowed_vlans }}"
+
+    - name: Configure SVIs
+      arista.eos.eos_config:
+        parents: "interface Vlan{{ item.vlan }}"
+        lines:
+          - "ip address {{ item.ip }}"
+      loop: "{{ svis | default([]) }}"
+      loop_control:
+        label: "Vlan{{ item.vlan }} {{ item.ip }}"

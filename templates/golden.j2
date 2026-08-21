@@ -1,0 +1,57 @@
+!
+! Golden config for {{ inventory_hostname }}
+! Rendered from Ansible vars - do not edit by hand
+!
+{% if local_vlans is defined %}
+{% for vlan in vlans if vlan.id in local_vlans %}
+vlan {{ vlan.id }}
+   name {{ vlan.name }}
+!
+{% endfor %}
+{% endif %}
+{% if local_acls is defined %}
+{% for acl in acls if acl.name in local_acls %}
+ip access-list {{ acl.name }}
+{% for ace in acl.aces %}
+   {{ ace.sequence }} {{ ace.grant }} {{ ace.protocol }} {{ ace.source.subnet_address | default('any') }} {{ ace.destination.subnet_address | default('any') }}
+{% endfor %}
+!
+{% endfor %}
+{% endif %}
+{% for port in access_ports | default([]) %}
+interface {{ port.name }}
+   switchport access vlan {{ port.vlan }}
+{% if port.acl_in is defined %}
+   ip access-group {{ port.acl_in }} in
+{% endif %}
+!
+{% endfor %}
+{% for trunk in trunk_ports | default([]) %}
+interface {{ trunk.name }}
+   switchport trunk allowed vlan {{ trunk.allowed_vlans }}
+   switchport mode trunk
+!
+{% endfor %}
+{% for intf in l3_interfaces | default([]) %}
+interface {{ intf.name }}
+{% if 'Ethernet' in intf.name %}
+   no switchport
+{% endif %}
+   ip address {{ intf.ip }}
+!
+{% endfor %}
+{% for svi in svis | default([]) %}
+interface Vlan{{ svi.vlan }}
+   ip address {{ svi.ip }}
+!
+{% endfor %}
+{% if ospf_router_id is defined %}
+ip routing
+!
+router ospf 1
+   router-id {{ ospf_router_id }}
+{% for net in ospf_networks %}
+   network {{ net }} area 0.0.0.0
+{% endfor %}
+!
+{% endif %}

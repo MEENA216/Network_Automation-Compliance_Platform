@@ -1,0 +1,33 @@
+---
+- name: Configure routed underlay and OSPF
+  hosts: core:distribution
+  gather_facts: false
+
+  tasks:
+    - name: Configure L3 interfaces
+      arista.eos.eos_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - "{{ 'no switchport' if 'Ethernet' in item.name else 'no ip address' }}"
+          - "ip address {{ item.ip }}"
+        match: none
+      loop: "{{ l3_interfaces }}"
+      loop_control:
+        label: "{{ item.name }} {{ item.ip }}"
+
+    - name: Enable IP routing
+      arista.eos.eos_config:
+        lines:
+          - ip routing
+
+    - name: Configure OSPF process and router-id
+      arista.eos.eos_config:
+        parents: router ospf 1
+        lines:
+          - "router-id {{ ospf_router_id }}"
+
+    - name: Advertise networks into area 0
+      arista.eos.eos_config:
+        parents: router ospf 1
+        lines: "network {{ item }} area 0.0.0.0"
+      loop: "{{ ospf_networks }}"

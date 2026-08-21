@@ -1,0 +1,9 @@
+---
+# canonical VLAN database for the whole fabric
+vlans:
+  - id: 10
+    name: HR
+  - id: 20
+    name: ENGINEERING
+  - id: 30
+    name: MANAGEMENT

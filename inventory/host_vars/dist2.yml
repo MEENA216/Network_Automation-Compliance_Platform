@@ -1,0 +1,23 @@
+---
+ospf_router_id: 10.0.0.4
+ospf_networks:
+  - 10.0.0.4/32
+  - 10.1.0.8/30
+  - 10.1.0.16/30
+  - 192.168.30.0/24
+
+local_vlans: [30]
+trunk_ports:
+  - name: Ethernet3
+    allowed_vlans: "30"
+svis:
+  - vlan: 30
+    ip: 192.168.30.1/24
+
+l3_interfaces:
+  - name: Loopback0
+    ip: 10.0.0.4/32
+  - name: Ethernet1
+    ip: 10.1.0.10/30
+  - name: Ethernet2
+    ip: 10.1.0.18/30

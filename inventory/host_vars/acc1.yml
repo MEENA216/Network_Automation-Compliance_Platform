@@ -1,0 +1,14 @@
+---
+local_vlans: [10, 20]
+access_ports:
+  - name: Ethernet2
+    vlan: 10
+    acl_in: HR_IN
+  - name: Ethernet3
+    vlan: 20
+    acl_in: ENG_IN
+trunk_ports:
+  - name: Ethernet1
+    allowed_vlans: "10,20"
+
+local_acls: [HR_IN, ENG_IN]

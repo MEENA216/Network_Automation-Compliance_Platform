@@ -1,0 +1,8 @@
+---
+local_vlans: [30]
+access_ports:
+  - name: Ethernet2
+    vlan: 30
+trunk_ports:
+  - name: Ethernet1
+    allowed_vlans: "30"

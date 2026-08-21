@@ -1,0 +1,44 @@
+---
+# Structured for arista.eos.eos_acls so state: overridden can enforce
+# exact state — eos_config is additive and cannot remove unknown lines.
+# Port ACLs live on access-switch physical ports (unsupported on cEOS SVIs).
+acls:
+  - name: HR_IN
+    aces:
+      - sequence: 10
+        grant: deny
+        protocol: ip
+        source:
+          subnet_address: 192.168.10.0/24
+        destination:
+          subnet_address: 192.168.20.0/24
+      - sequence: 15
+        grant: permit
+        protocol: ip
+        source:
+          subnet_address: 192.168.10.0/24
+        destination:
+          subnet_address: 192.168.40.0/24
+      - sequence: 20
+        grant: permit
+        protocol: ip
+        source:
+          any: true
+        destination:
+          any: true
+  - name: ENG_IN
+    aces:
+      - sequence: 10
+        grant: deny
+        protocol: ip
+        source:
+          subnet_address: 192.168.20.0/24
+        destination:
+          subnet_address: 192.168.10.0/24
+      - sequence: 20
+        grant: permit
+        protocol: ip
+        source:
+          any: true
+        destination:
+          any: true

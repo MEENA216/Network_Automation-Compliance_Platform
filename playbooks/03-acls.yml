@@ -1,0 +1,22 @@
+---
+- name: Configure and apply port ACLs
+  hosts: access
+  gather_facts: false
+
+  tasks:
+    - name: Enforce exact ACL state
+      arista.eos.eos_acls:
+        config:
+          - afi: ipv4
+            acls: "{{ acls | selectattr('name', 'in', local_acls) | list }}"
+        state: overridden
+      when: local_acls is defined
+
+    - name: Apply ACLs inbound on access ports
+      arista.eos.eos_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - "ip access-group {{ item.acl_in }} in"
+      loop: "{{ access_ports | selectattr('acl_in', 'defined') | list }}"
+      loop_control:
+        label: "{{ item.name }} <- {{ item.acl_in }}"

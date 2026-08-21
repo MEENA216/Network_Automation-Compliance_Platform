@@ -1,0 +1,17 @@
+---
+ospf_router_id: 10.0.0.1
+ospf_networks:
+  - 10.0.0.1/32
+  - 10.1.0.0/30
+  - 10.1.0.4/30
+  - 10.1.0.8/30
+
+l3_interfaces:
+  - name: Loopback0
+    ip: 10.0.0.1/32
+  - name: Ethernet1
+    ip: 10.1.0.1/30
+  - name: Ethernet2
+    ip: 10.1.0.5/30
+  - name: Ethernet3
+    ip: 10.1.0.9/30

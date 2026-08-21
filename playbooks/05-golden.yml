@@ -1,0 +1,11 @@
+---
+- name: Render golden configs from Ansible vars
+  hosts: arista
+  gather_facts: false
+
+  tasks:
+    - name: Render golden config
+      template:
+        src: "{{ playbook_dir }}/../templates/golden.j2"
+        dest: "{{ lookup('env', 'HOME') }}/lab/golden/{{ inventory_hostname }}.cfg"
+      delegate_to: localhost

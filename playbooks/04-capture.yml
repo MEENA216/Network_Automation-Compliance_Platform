@@ -1,0 +1,16 @@
+---
+- name: Capture running configs after automated build
+  hosts: arista
+  gather_facts: false
+
+  tasks:
+    - name: Fetch running-config
+      arista.eos.eos_command:
+        commands: show running-config
+      register: rc
+
+    - name: Write config to file
+      copy:
+        content: "{{ rc.stdout[0] }}\n"
+        dest: "~/lab/automated-config/{{ inventory_hostname }}.cfg"
+      delegate_to: localhost

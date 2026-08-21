@@ -1,0 +1,4 @@
+---
+- import_playbook: 01-routers.yml
+- import_playbook: 02-switching.yml
+- import_playbook: 03-acls.yml
