@@ -21,7 +21,7 @@ ROLES = {
     "dist1": "Distribution router", "dist2": "Distribution router",
     "acc1": "Access switch", "acc2": "Access switch",
 }
-MANUAL_MINUTES = 270.0
+MANUAL_MINUTES = 60.0         # ~1 h estimated manual build time
 AUTOMATED_SECONDS = 29.453
 
 

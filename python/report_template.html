@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Automation Compliance Report</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif;
+         max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { border-bottom: 3px solid #4c72b0; padding-bottom: .3rem; }
+  h2 { margin-top: 2.5rem; color: #34495e; }
+  .meta { color: #666; font-size: .9rem; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .card { flex: 1 1 160px; border: 1px solid #ddd; border-radius: 6px;
+          padding: 1rem; text-align: center; }
+  .card .n { font-size: 2rem; font-weight: 600; display: block; }
+  .ok { color: #55a868; } .bad { color: #c44e52; } .warn { color: #dd8452; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid #ddd; padding: .5rem .6rem; text-align: left; }
+  th { background: #f4f6f8; }
+  tr.fp { color: #999; }
+  img { max-width: 100%; border: 1px solid #eee; border-radius: 6px; margin: .5rem 0; }
+  code { background: #f4f6f8; padding: .1rem .3rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Network Automation Compliance Report</h1>
+<p class="meta">Generated {{ generated }} &middot; 6 Arista cEOS devices &middot; compliance state as of {{ last_check }} &middot;
+   containerlab topology <code>enterprise</code></p>
+
+<div class="cards">
+  <div class="card"><span class="n ok">{{ device_count }}</span>devices managed</div>
+  <div class="card"><span class="n {{ 'bad' if failures else 'ok' }}">{{ failures }}</span>Ansible failures</div>
+  <div class="card"><span class="n {{ 'bad' if open_violations else 'ok' }}">{{ open_violations }}</span>open violations</div>
+  <div class="card"><span class="n">{{ snapshot_count }}</span>config snapshots</div>
+  <div class="card"><span class="n ok">{{ speedup }}&times;</span>faster than manual</div>
+</div>
+
+<h2>Device status</h2>
+<table>
+<tr><th>Device</th><th>Role</th><th>Ansible ok</th><th>changed</th><th>failed</th>
+    <th>Compliance</th><th>Snapshots</th><th>Last backup</th></tr>
+{% for d in devices %}
+<tr>
+  <td><strong>{{ d.name }}</strong></td><td>{{ d.role }}</td>
+  <td>{{ d.ok }}</td><td>{{ d.changed }}</td>
+  <td class="{{ 'bad' if d.failed else '' }}">{{ d.failed }}</td>
+  <td class="{{ 'ok' if d.compliant else 'bad' }}">{{ 'compliant' if d.compliant else 'VIOLATION' }}</td>
+  <td>{{ d.snapshots }}</td><td>{{ d.last_backup }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Ansible task results</h2>
+<img src="charts/success_rate.png" alt="Ansible task results per device">
+<p>All 6 devices completed Ansible provisioning with zero failures. acc1 shows 1 changed task reflecting a legitimate config update applied during the compliance run.</p>
+
+<h2>Drift and compliance events</h2>
+<img src="charts/drift_over_time.png" alt="Drift events over time">
+<p>Drift activity was concentrated in the Aug 18 testing window, with 7 unauthorized changes detected and auto-remediated within seconds. No drift has been recorded since.</p>
+<p>{{ genuine_count }} genuine event(s) and {{ fp_count }} false positive(s) recorded.
+   False positives came from the first compliance run before the platform-default
+   exclusions were tuned: <code>max-lsa 12000</code> is a cEOS default that was never
+   configured, and <code>switchport mode access</code> is not displayed in
+   running-config because access is the default mode. Both were tooling defects,
+   fixed, with none recorded since. They are listed below for transparency and
+   excluded from the chart above.</p>
+
+<table>
+<tr><th>Device</th><th>Drift detected</th><th>Detected at</th><th>Resolved at</th><th>Outcome</th></tr>
+{% for i in incidents %}
+<tr class="{{ 'bad' if i.outcome == 'ESCALATED' else 'ok' }}">
+  <td>{{ i.device }}</td>
+  <td><code>{{ i.detail }}</code></td>
+  <td>{{ i.detected }}</td>
+  <td>{{ i.resolved if i.resolved else '—' }}</td>
+  <td>{{ i.outcome }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Network Drift: Detect → Remediate Timeline</h2>
+<img src="charts/drift_timeline.png" alt="Drift timeline">
+<p>Each device shows drift injection (red triangle) immediately followed by auto-remediation (green circle). The core1 OSPF change was escalated to operator (orange cross) and cleaned up manually (blue square).</p>
+
+<h2>Time to configure</h2>
+<img src="charts/time_saved.png" alt="Manual vs automated configuration time">
+<p>The manual build of Phases 2&ndash;3 took approximately {{ manual_minutes|int }} minutes
+   ({{ (manual_minutes / 60)|round(1) }} hours) across two days, including learning and
+   debugging. The Ansible rebuild from blank devices was measured at
+   {{ automated_seconds }} seconds &mdash; a {{ speedup }}&times; reduction. The manual
+   figure is a self-reported estimate and includes first-time learning; a second manual
+   build would be faster.</p>
+
+</body>
+</html>

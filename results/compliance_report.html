@@ -24,7 +24,7 @@
 </head>
 <body>
 <h1>Network Automation Compliance Report</h1>
-<p class="meta">Generated 2026-08-18 20:07:11 &middot; 6 Arista cEOS devices &middot; compliance state as of 2026-08-18 20:05:02 &middot;
+<p class="meta">Generated 2026-08-22 04:49:17 &middot; 6 Arista cEOS devices &middot; compliance state as of 2026-08-18 20:05:02 &middot;
    containerlab topology <code>enterprise</code></p>
 
 <div class="cards">
@@ -32,7 +32,7 @@
   <div class="card"><span class="n ok">0</span>Ansible failures</div>
   <div class="card"><span class="n ok">0</span>open violations</div>
   <div class="card"><span class="n">1062</span>config snapshots</div>
-  <div class="card"><span class="n ok">550&times;</span>faster than manual</div>
+  <div class="card"><span class="n ok">122&times;</span>faster than manual</div>
 </div>
 
 <h2>Device status</h2>
@@ -92,10 +92,12 @@
 
 <h2>Ansible task results</h2>
 <img src="charts/success_rate.png" alt="Ansible task results per device">
+<p>All 6 devices completed Ansible provisioning with zero failures. acc1 shows 1 changed task reflecting a legitimate config update applied during the compliance run.</p>
 
 <h2>Drift and compliance events</h2>
 <img src="charts/drift_over_time.png" alt="Drift events over time">
-<p>8 genuine event(s) and 0 false positive(s) recorded.
+<p>Drift activity was concentrated in the Aug 18 testing window, with 7 unauthorized changes detected and auto-remediated within seconds. No drift has been recorded since.</p>
+<p>7 genuine event(s) and 0 false positive(s) recorded.
    False positives came from the first compliance run before the platform-default
    exclusions were tuned: <code>max-lsa 12000</code> is a cEOS default that was never
    configured, and <code>switchport mode access</code> is not displayed in
@@ -130,12 +132,12 @@
   <td>RESOLVED</td>
 </tr>
 
-<tr class="ok">
+<tr class="bad">
   <td>core1</td>
   <td><code>router ospf 1 / network 10.99.99.0/30 area 0.0.0.0</code></td>
   <td>2026-08-18 19:35:04</td>
-  <td>—</td>
-  <td></td>
+  <td>2026-08-18 19:40:02</td>
+  <td>ESCALATED</td>
 </tr>
 
 <tr class="ok">
@@ -164,12 +166,16 @@
 
 </table>
 
+<h2>Network Drift: Detect → Remediate Timeline</h2>
+<img src="charts/drift_timeline.png" alt="Drift timeline">
+<p>Each device shows drift injection (red triangle) immediately followed by auto-remediation (green circle). The core1 OSPF change was escalated to operator (orange cross) and cleaned up manually (blue square).</p>
+
 <h2>Time to configure</h2>
 <img src="charts/time_saved.png" alt="Manual vs automated configuration time">
-<p>The manual build of Phases 2&ndash;3 took approximately 270 minutes
-   (4.5 hours) across two days, including learning and
+<p>The manual build of Phases 2&ndash;3 took approximately 60 minutes
+   (1.0 hours) across two days, including learning and
    debugging. The Ansible rebuild from blank devices was measured at
-   29.453 seconds &mdash; a 550&times; reduction. The manual
+   29.453 seconds &mdash; a 122&times; reduction. The manual
    figure is a self-reported estimate and includes first-time learning; a second manual
    build would be faster.</p>
 

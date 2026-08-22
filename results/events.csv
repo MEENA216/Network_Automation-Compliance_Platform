@@ -3,7 +3,6 @@ time,device,source,kind,detail,status
 2026-08-18 19:20:07,acc2,compliance,UNAUTHORIZED,vlan 99 / name ROGUE_VLAN,genuine
 2026-08-18 19:25:06,dist1,compliance,UNAUTHORIZED,interface Ethernet1 / description UNAUTHORIZED_CHANGE,genuine
 2026-08-18 19:35:04,core1,compliance,UNAUTHORIZED,router ospf 1 / network 10.99.99.0/30 area 0.0.0.0,genuine
-2026-08-18 19:35:11,core1,compliance,UNAUTHORIZED,router ospf 1 / network 10.99.99.0/30 area 0.0.0.0,genuine
 2026-08-18 19:40:06,dist2,compliance,UNAUTHORIZED,interface Ethernet1 / description UNAUTHORIZED_CHANGE,genuine
 2026-08-18 19:50:06,core2,compliance,UNAUTHORIZED,vlan 88 / name ANOTHER_ROGUE,genuine
 2026-08-18 20:00:07,acc1,compliance,UNAUTHORIZED,ip access-list HR_IN / 5 permit ip 192.168.10.0/24 192.168.20.0/24,genuine

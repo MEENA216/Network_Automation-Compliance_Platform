@@ -25,7 +25,7 @@ DEVICES = ["core1", "core2", "dist1", "dist2", "acc1", "acc2"]
 #   switchport mode access   - cEOS does not display it (access is default)
 # Kept in the report for transparency, excluded from the drift chart.
 FALSE_POSITIVES = ["max-lsa", "switchport mode access"]
-MANUAL_MINUTES = 270.0        # 4.5 h measured across Phases 2-3
+MANUAL_MINUTES = 60.0         # ~1 h estimated manual build time
 AUTOMATED_SECONDS = 29.453    # measured rebuild from blank devices
 
 
@@ -82,6 +82,25 @@ def parse_remediation():
     return rows
 
 
+def parse_cleanup():
+    """injection.log: '<ts> [CLEANUP] <device>: operator removed escalated <detail>'
+    The true end of an ESCALATED incident - remediation.log only records the
+    automated escalation-to-operator moment (seconds after detection), not
+    when a human actually cleared the config. Returns {time, device, detail}."""
+    path = BACKUP_DIR / "injection.log"
+    rows = []
+    if path.exists():
+        for line in path.read_text().splitlines():
+            m = re.match(r"([\d-]+ [\d:]+) \[CLEANUP\] (\w+): operator removed escalated (.*)", line)
+            if m:
+                stamp, device, detail = m.groups()
+                rows.append({
+                    "time": datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S"),
+                    "device": device, "detail": detail.strip(),
+                })
+    return rows
+
+
 def build_incidents():
     """Pair each drift DETECTION with its RESOLUTION into one row per cycle.
 
@@ -118,19 +137,37 @@ def build_incidents():
             # first sighting of this episode: bind the earliest resolution/escalation
             # at or after the detection time
             for rem in rems:
-                if (rem["device"], rem["detail"]) == key and rem["time"] >= r["time"]:
+                # ESCALATED lines append explanatory text after the drift
+                # detail (" - protected parent, needs operator"), so match on
+                # prefix rather than exact equality or escalations never bind.
+                if (rem["device"] == r["device"]
+                        and rem["detail"].startswith(r["detail"])
+                        and rem["time"] >= r["time"]):
                     episodes[-1]["resolved"] = rem["time"]
                     episodes[-1]["outcome"] = rem["outcome"]
                     break
 
+    cleanups = parse_cleanup()
+
     rows = []
     for e in episodes:
+        resolved = e.get("resolved")
+        outcome = e.get("outcome", "OPEN")
+        if outcome == "ESCALATED":
+            # remediation.log's ESCALATED timestamp is when the automation
+            # flagged the drift to a human, not when the human actually fixed
+            # it - swap in the real operator cleanup time if we have one.
+            for c in cleanups:
+                if (c["device"] == e["device"] and c["detail"] == e["detail"]
+                        and c["time"] >= e["detected"]):
+                    resolved = c["time"]
+                    break
         rows.append({
             "device": e["device"],
             "detail": e["detail"],
             "detected": e["detected"],
-            "resolved": e.get("resolved"),
-            "outcome": e.get("outcome", "OPEN"),
+            "resolved": resolved,
+            "outcome": outcome,
         })
     return pd.DataFrame(rows)
 
