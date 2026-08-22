@@ -6,12 +6,12 @@ A Python and Ansible-based network automation platform with self-healing config 
 
 | Metric | Value |
 |--------|-------|
-| Full-fabric deployment (from blank) | 28.5s vs ~1 hour manual |
+| Full-fabric deployment (from blank) | 29.45s vs ~1 hour manual |
 | Config drift detection → remediation | < 5 seconds once detected |
 | Poll interval (worst-case detection) | 5 minutes |
 | Fabric-wide rollback (6 devices) | 9.57s |
-| Drift injections in 1-hour run | 15 |
-| Auto-resolved | 8 |
+| Drift injections in 1-hour run | 7 |
+| Auto-resolved | 6 |
 | Escalated (OSPF — protected) | 1 |
 
 ## Architecture
