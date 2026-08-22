@@ -1,0 +1,8 @@
+device,detail,detected,resolved,outcome
+acc1,ip access-list HR_IN / 5 permit ip 192.168.10.0/24 192.168.20.0/24,2026-08-18 19:10:06,2026-08-18 19:10:10,RESOLVED
+acc2,vlan 99 / name ROGUE_VLAN,2026-08-18 19:20:07,2026-08-18 19:20:11,RESOLVED
+dist1,interface Ethernet1 / description UNAUTHORIZED_CHANGE,2026-08-18 19:25:06,2026-08-18 19:25:09,RESOLVED
+core1,router ospf 1 / network 10.99.99.0/30 area 0.0.0.0,2026-08-18 19:35:04,,
+dist2,interface Ethernet1 / description UNAUTHORIZED_CHANGE,2026-08-18 19:40:06,2026-08-18 19:40:09,RESOLVED
+core2,vlan 88 / name ANOTHER_ROGUE,2026-08-18 19:50:06,2026-08-18 19:50:09,RESOLVED
+acc1,ip access-list HR_IN / 5 permit ip 192.168.10.0/24 192.168.20.0/24,2026-08-18 20:00:07,2026-08-18 20:00:11,RESOLVED
